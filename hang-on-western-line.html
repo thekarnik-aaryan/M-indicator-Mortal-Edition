@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Hang On: Western Line</title>
+<meta name="claude:search" content="A pixel-art browser runner game. You hang outside a packed Mumbai local train from Churchgate to Dadar on the Western line, dodging poles, pillars and barriers by thrusting in, jumping and catching the rail, or shoving a fellow passenger. Similar to Subway Surfers in a Mumbai setting.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f1e8d6;--ink:#2b2a33;--card:#fff8e8;--red:#c8472f;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1d1c24;--ink:#f1e8d6;--card:#2b2a33}}
+:root[data-theme="dark"]{--bg:#1d1c24;--ink:#f1e8d6;--card:#2b2a33}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:"Trebuchet MS",Verdana,sans-serif}
+main{max-width:420px;margin:0 auto;padding:8px;position:relative;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+canvas{display:block;width:100%;aspect-ratio:240/426;image-rendering:pixelated;border:3px solid var(--ink);background:#222}
+#ov{position:absolute;left:11px;right:11px;top:11px;aspect-ratio:240/426;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:18px;box-sizing:border-box;background:rgba(29,28,36,.88);color:#f1e8d6}
+#ov h1{font-size:26px;margin:0 0 8px;line-height:1.1}
+#ov p{font-size:14px;line-height:1.45;margin:4px 0;max-width:290px}
+button{font:inherit;font-weight:700;border:3px solid var(--ink);background:var(--card);color:var(--ink);padding:12px 6px;cursor:pointer}
+button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+button:active{background:var(--red);color:#fff}
+#go{background:#e8a24a;color:#2b2a33;padding:12px 26px;margin-top:12px;font-size:16px}
+#pad{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:8px}
+#pad small{display:block;font-weight:400;font-size:11px}
+</style></head><body><main>
+<canvas id="c" width="240" height="426" aria-label="Game view"></canvas>
+<div id="ov"><h1>Hang On: Western Line</h1><p>Rush hour. Churchgate to Dadar. You are on the footboard.</p>
+<p><b>Thrust in</b> (hold Down / S) dodges poles and pillars.<br><b>Jump</b> (Space / Up) clears low barriers; tap again near the end to catch the rail.<br><b>Shove</b> (X) sacrifices your neighbour to wipe out the next hazard. The crowd remembers.</p>
+<button id="go">Board the 8:42</button></div>
+<div id="pad"><button id="bt">Thrust in<small>hold</small></button><button id="bj">Jump<small>tap again to catch</small></button><button id="bs">Shove<small>sacrifice</small></button></div>
+</main>
+<script>
+const C=document.getElementById('c'),X=C.getContext('2d');X.imageSmoothingEnabled=false;
+const W=240,H=426,PX=64,FY=338,GAP=30,STOP=4,AIR=.6;
+const ST=['Churchgate','Marine Lines','Charni Road','Grant Road','Mumbai Central','Mahalaxmi','Lower Parel','Prabhadevi','Dadar'];
+const SKY=['#f2b45c','#ee9f55','#e58b55','#d97a5a','#c16a63','#a05a6c','#7c4d72','#5b4575','#3e3a6d'];
+const rnd=(a,b)=>a+Math.random()*(b-a);
+function mk(){const a=[];let x=0;while(x<500){const w=rnd(16,40);a.push({x,w,h:rnd(20,70),c:Math.random()<.5?0:1});x+=w+rnd(0,6)}return{a,tw:x}}
+let S={mode:'title',keys:{}};
+function say(m){S.msg=m;S.msgT=1.8}
+function reset(){S={mode:'play',keys:{},seg:0,t:0,phase:'stop',pt:0,sp:0,grip:3,karma:100,score:0,y:0,ap:-1,inn:0,cool:0,stumble:0,hz:[],next:140,buddy:true,fx:[],msg:'',msgT:0,off:0,bld:mk(),shake:0,flash:0,over:''};say('Agla station: '+ST[1])}
+function jump(){if(S.mode!=='play')return;
+ if(S.ap<0&&S.stumble<=0){S.ap=0}
+ else if(S.ap>=AIR*.66){S.ap=-1;S.y=0;S.score+=10;say('Pakad liya! +10');S.fx.push({k:'t',x:PX,y:FY-30,t:0})}}
+function shove(){if(S.mode!=='play'||S.phase!=='run')return;
+ if(!S.buddy){say('Nobody left to shove');return}
+ const h=S.hz.filter(h=>!h.hit&&h.x>PX+12&&h.x-PX<120).sort((a,b)=>a.x-b.x)[0];
+ if(!h){say('Nothing to dodge yet');return}
+ S.hz.splice(S.hz.indexOf(h),1);S.buddy=false;S.karma=Math.max(0,S.karma-25);S.score+=5;
+ S.fx.push({k:'b',x:PX+18,y:FY-12,tx:h.x,t:0});say(S.karma<40?'The crowd is turning on you':'Sorry bhai!')}
+const KD={ArrowDown:'d',KeyS:'d'};
+addEventListener('keydown',e=>{if(['Space','ArrowUp','ArrowDown'].includes(e.code))e.preventDefault();
+ if(KD[e.code])S.keys.d=1;
+ if(!e.repeat){if(e.code==='Space'||e.code==='ArrowUp'||e.code==='KeyW')jump();if(e.code==='KeyX'||e.code==='KeyE')shove()}});
+addEventListener('keyup',e=>{if(KD[e.code])S.keys.d=0});
+const hold=(id,dn,up)=>{const b=document.getElementById(id);b.addEventListener('pointerdown',e=>{e.preventDefault();dn()});['pointerup','pointerleave','pointercancel'].forEach(t=>b.addEventListener(t,up||(()=>{})))};
+hold('bt',()=>S.keys.d=1,()=>S.keys.d=0);hold('bj',jump);hold('bs',shove);
+const ov=document.getElementById('ov');
+document.getElementById('go').onclick=()=>{reset();ov.style.display='none'};
+function end(kind){S.mode='over';S.over=kind;const k=S.karma>=70?'The crowd still likes you.':S.karma>=40?'Some people gave you a look.':'Nobody on this line trusts you now.';
+ ov.style.display='flex';ov.querySelector('h1').textContent=kind==='win'?'Dadar. You made it.':'You lost your grip';
+ ov.querySelectorAll('p')[0].innerHTML=kind==='win'?'Churchgate to Dadar, still hanging on.':'Fell between '+ST[S.seg]+' and '+ST[Math.min(8,S.seg+1)]+'.';
+ ov.querySelectorAll('p')[1].innerHTML='Score <b>'+Math.floor(S.score)+'</b>. Karma '+S.karma+'. '+k;
+ document.getElementById('go').textContent='Board again'}
+function update(dt){const s=S;if(s.mode!=='play')return;
+ const base=110+s.seg*9;let tg;
+ if(s.phase==='run')tg=s.t<GAP-3?base:base*Math.max(0,(GAP-s.t)/3);else tg=s.pt>STOP-1.2?base*.5:0;
+ s.sp+=(tg-s.sp)*Math.min(1,dt*3);s.off+=s.sp*dt;s.score+=s.sp*dt*.02;
+ if(s.phase==='run'){s.t+=dt;s.next-=s.sp*dt;
+  if(s.next<=0&&s.t<GAP-4){const r=Math.random(),t=r<.4?'mast':r<.7?'low':r<.85||s.seg<2?'pillar':'passing';
+   s.hz.push({x:W+10,t,w:{mast:5,low:16,pillar:14,passing:64}[t],hit:0});s.next=rnd(130,230)*(s.karma<40?.75:1)}
+  if(s.t>=GAP){s.seg++;s.hz=[];s.score+=50;if(s.seg>=8){s.phase='stop';return end('win')}s.phase='stop';s.pt=0;say(ST[s.seg]+'. Dhakka-mukki!')}}
+ else{s.pt+=dt;if(s.pt>1&&!s.buddy){s.buddy=true;if(s.grip<3){s.grip++;say('Vada pav! +1 grip')}}
+  if(s.pt>=STOP){s.phase='run';s.t=0;s.next=140;say('Agla station: '+ST[s.seg+1])}}
+ for(const h of s.hz)h.x-=s.sp*dt;s.hz=s.hz.filter(h=>h.x+h.w>-10);
+ if(s.ap>=0){s.ap+=dt;s.y=46*Math.sin(Math.PI*Math.min(1,s.ap/AIR));if(s.ap>=AIR){s.ap=-1;s.y=0;s.stumble=.5;say('Stumbled!')}}
+ s.stumble=Math.max(0,s.stumble-dt);s.cool=Math.max(0,s.cool-dt);
+ if(s.keys.d&&s.cool<=0&&s.ap<0&&s.stumble<=0){s.inn+=dt;if(s.inn>.9){s.cool=.7;s.inn=0}}else{if(s.inn>0)s.cool=Math.max(s.cool,.1);s.inn=0}
+ const isIn=s.inn>0;
+ for(const h of s.hz){if(h.hit||h.x>PX+12||h.x+h.w<PX)continue;
+  if(h.t==='low'?s.y>14:isIn)continue;
+  h.hit=1;s.grip--;s.shake=.25;s.flash=.2;say('Jhatka!');if(s.grip<=0)return end('fall')}
+ for(const f of s.fx){f.t+=dt;if(f.k==='b')f.x+=(f.tx-f.x)*Math.min(1,dt*9)}s.fx=s.fx.filter(f=>f.t<.7);
+ s.msgT-=dt;s.shake=Math.max(0,s.shake-dt);s.flash=Math.max(0,s.flash-dt)}
+const R=(x,y,w,h,c)=>{X.fillStyle=c;X.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))};
+function person(x,y,c,lean,hat){R(x,y-12,8,12,c);R(x+1,y-18,6,6,'#c98b5e');R(x+1,y-19,6,2,'#2b2a33');R(x+(lean||0),y-14,2,-8,c);R(x+6,y-24,2,10,'#c98b5e');if(hat)R(x-3,y-8,5,9,hat)}
+function draw(){const s=S,t=performance.now()/1000;
+ X.save();if(s.shake>0)X.translate(Math.round(rnd(-2,2)),Math.round(rnd(-2,2)));
+ const si=Math.min(8,s.seg||0);R(0,0,W,H,SKY[si]);R(0,100,W,40,'rgba(255,225,160,.28)');
+ if(s.bld){for(const b of s.bld.a){const bx=((b.x-(s.off||0)*.25)%s.bld.tw+s.bld.tw)%s.bld.tw-40;R(bx,120-b.h,b.w,b.h+4,b.c?'#4a3f55':'#5d4a5c');
+  for(let wy=120-b.h+5;wy<112;wy+=9)R(bx+4,wy,3,4,(Math.floor(wy+b.x)%3)?'#e8c46a':'#3a3347')}}
+ R(0,28,W,1,'#2b2a33');R(0,34,W,1,'#2b2a33');
+ R(0,120,W,232,'#efe6cf');R(0,132,W,8,'#2f5d9e');R(0,142,W,3,'#c8472f');
+ for(let i=0;i<4;i++){const wx=104+i*34;if(wx<W-8){R(wx,160,28,44,'#3a4256');for(let b=0;b<4;b++)R(wx+b*7+3,160,2,44,'#8a8f9c')}}
+ R(0,236,W,90,'#d9cfb4');R(40,172,48,164,'#3b3340');R(36,170,4,170,'#e8a24a');R(88,170,4,170,'#e8a24a');
+ R(0,FY+4,W,10,'#6b6258');R(0,FY+14,W,H,'#3b362f');for(let x=-((s.off||0)%24);x<W;x+=24)R(x,FY+26,14,5,'#2b2620');R(0,FY+20,W,2,'#9a9a9a');
+ const ph=s.phase==='stop'||(s.phase==='run'&&s.t>GAP-3.5);
+ if(ph&&s.mode==='play'){R(0,FY+10,W,5,'#bdb6a6');R(70,60,100,22,'#1f4d7a');R(74,64,92,14,'#f1e8d6');X.fillStyle='#1f4d7a';X.font='bold 8px monospace';X.textAlign='center';X.fillText(ST[s.phase==='stop'?s.seg:s.seg+1].toUpperCase(),120,74);R(118,82,4,260,'#5a5a64');
+  for(let i=0;i<9;i++)person(8+i*27,FY+8,['#7a9e6b','#6b7fa8','#b66a5a','#c9a24a'][i%4],0)}
+ const bob=Math.sin(t*6)*1;person(130,FY-8+bob,'#6b7fa8',-1);person(166,FY-6-bob,'#b66a5a',-1,'#3d6b4a');
+ if(s.buddy!==false&&s.mode!=='title')person(PX+20,FY-2+bob,'#3d6b4a',-1);
+ const isIn=s.inn>0,py=FY-s.y;
+ if(s.mode!=='title'){const px=isIn?PX+6:PX;R(px,py-14,isIn?7:10,14,s.flash>0?'#fff':'#e8742f');R(px+1,py-21,7,7,'#c98b5e');R(px+1,py-22,7,3,'#2b2a33');R(px-3,py-12,4,10,'#2f5d9e');
+  R(px+6,py-(s.ap>=0?32:24),2,s.ap>=0?18:10,'#c98b5e');R(px,py,3,3,'#2b2a33');R(px+6,py,3,3,'#2b2a33');if(isIn){X.globalAlpha=.8;person(PX+12,FY-2,'#3d6b4a',-1);X.globalAlpha=1}}
+ for(const h of s.hz||[]){X.globalAlpha=h.hit?.4:1;
+  if(h.t==='mast'){R(h.x,38,5,FY-30,'#3a3a44');R(h.x-6,48,17,3,'#3a3a44');R(h.x,FY-30,5,10,'#e8c46a')}
+  else if(h.t==='pillar'){R(h.x,0,14,FY+8,'#7b6f64');R(h.x,60,14,3,'#5e554c');R(h.x,160,14,3,'#5e554c')}
+  else if(h.t==='low'){R(h.x,FY-12,16,16,'#c8472f');for(let i=0;i<16;i+=8)R(h.x+i,FY-12,4,16,'#f1e8d6')}
+  else{R(h.x,96,64,FY-86,'#26324a');for(let i=0;i<5;i++)R(h.x+4+i*12,120+(i%2)*40,8,28,'#e8c46a');R(h.x,96,64,4,'#c8472f')}
+  X.globalAlpha=1}
+ for(const f of s.fx||[]){if(f.k==='b')person(f.x,f.y,'#3d6b4a',-1);else{X.fillStyle='#fff';X.font='8px monospace';X.textAlign='left';X.fillText('+10',f.x,f.y-f.t*20)}}
+ X.restore();
+ if(s.mode==='title')return;
+ R(0,0,W,22,'rgba(29,28,36,.8)');X.fillStyle='#f1e8d6';X.font='8px monospace';X.textAlign='left';
+ X.fillText((s.phase==='stop'?'At ':'Next: ')+ST[Math.min(8,s.phase==='stop'?s.seg:s.seg+1)],6,10);X.textAlign='right';X.fillText(Math.floor(s.score)+' pts',W-6,10);
+ X.textAlign='left';X.fillText('Grip',6,19);for(let i=0;i<3;i++)R(32+i*9,13,7,6,i<s.grip?'#e8742f':'#4a3f55');
+ X.fillText('Karma',100,19);R(132,13,60,6,'#4a3f55');R(132,13,60*s.karma/100,6,s.karma<40?'#c8472f':'#7a9e6b');
+ if(s.phase==='run')R(0,22,W*s.t/GAP,2,'#e8a24a');
+ if(s.msgT>0){X.textAlign='center';X.font='bold 10px monospace';X.fillStyle='rgba(29,28,36,.85)';X.fillRect(20,44,200,16);X.fillStyle='#f1e8d6';X.fillText(s.msg,120,56)}
+ if(s.inn>0){R(PX-2,FY+30,14,3,'#4a3f55');R(PX-2,FY+30,14*(1-s.inn/.9),3,'#e8a24a')}}
+let last=performance.now();
+function loop(n){const dt=Math.min(.05,(n-last)/1000);last=n;update(dt);draw();requestAnimationFrame(loop)}
+requestAnimationFrame(loop);
+</script></body></html>
