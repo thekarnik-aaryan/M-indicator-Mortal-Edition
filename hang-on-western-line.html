@@ -128,7 +128,7 @@ function mkHz(t){const g=new THREE.Group();
 let S={mode:'title',keys:{}};
 const say=m=>{S.msg=m;S.msgT=1.8;$('msg').innerHTML='<span>'+m+'</span>'};
 function reset(){for(const h of S.hz||[])sc.remove(h.m);if(S.fly)sc.remove(S.fly.h);
- S={mode:'play',keys:{},seg:0,t:0,phase:'stop',pt:0,sp:0,score:0,y:0,ap:-1,inn:0,cool:0,stumble:0,hz:[],next:30,buddy:true,lost:0,msgT:0,shake:0,px:2.05,plat:false,dying:false,dead:0,maxT:1};
+ S={mode:'play',keys:{},seg:0,t:0,phase:'stop',pt:0,sp:0,score:0,y:0,ap:-1,inn:0,cool:0,stumble:0,hz:[],next:30,buddy:true,lost:0,msgT:0,shake:0,px:2.05,plat:false,depart:false,dying:false,dead:0,maxT:1};
  buddy.visible=true;buddy.position.set(1.9,.9,-.6);sign(ST[0]);PL.position.z=-1;PL.visible=true;say('Agla station: '+ST[1])}
 function jump(){if(S.mode!=='play'||S.dying)return;if(S.ap<0&&S.stumble<=0)S.ap=0;else if(S.ap>=AIR*.6){S.ap=-1;S.y=0;S.score+=10;say('Pakad liya! +10')}}
 function shove(){if(S.mode!=='play'||S.phase!=='run'||S.dying)return;if(!S.buddy)return say('Nobody left to shove');
@@ -145,17 +145,17 @@ function end(k){S.mode='over';$('ov').style.display='flex';$('ov').querySelector
  p[1].textContent='Score '+Math.floor(S.score)+'. Neighbours shoved: '+S.lost+'.';$('go').textContent='Board again'}
 const col=new THREE.Color(SKY[0]),col2=new THREE.Color();sc.fog=new THREE.Fog(0,40,140);
 function update(dt){const s=S;if(s.mode!=='play')return;
- const base=16+s.seg*1.2;let tg;if(s.phase==='run')tg=s.t<GAP-3?base:base*Math.max(0,(GAP-s.t)/3);else tg=s.pt>STOP-1.2?base*.5:0;
+ const base=16+s.seg*1.2;let tg;if(s.phase==='run')tg=s.t<GAP-3?base:base*Math.max(0,(GAP-s.t)/3);else tg=s.depart?base:0;
  if(s.dying){s.dead-=dt;tg*=.3;if(s.dead<=0)return end('fall');s.y=Math.max(-.8,s.y-dt*4)}
- s.sp+=(tg-s.sp)*Math.min(1,dt*3);const d=s.sp*dt;s.score+=d*.1;
+ if(s.phase==='stop'&&s.depart)s.sp=Math.min(tg,s.sp+7*dt);else s.sp+=(tg-s.sp)*Math.min(1,dt*3);const d=s.sp*dt;s.score+=d*.1;
  if(s.phase==='run'){s.t+=dt;s.next-=d;
   if(s.t>GAP-4&&!s.plat){s.plat=true;sign(ST[s.seg+1]);PL.visible=true;PL.position.z=-base*2.4}
   if(s.next<=0&&s.t<GAP-5){const r=Math.random(),t=r<.4?'mast':r<.7?'low':(r<.85||s.seg<2)?'pillar':'passing';const m=mkHz(t);m.position.z=-55;s.hz.push({m,t,hit:0});s.next=rnd(22,38)-s.seg*.8+(t==='passing'?14:0)}
-  if(s.t>=GAP){s.seg++;for(const h of s.hz)sc.remove(h.m);s.hz=[];s.score+=50;s.plat=false;if(s.seg>=8){s.phase='stop';return end('win')}s.phase='stop';s.pt=0;say(ST[s.seg]+'. Dhakka-mukki!')}}
- else{s.pt+=dt;PL.position.z+=(-1-PL.position.z)*Math.min(1,dt*2);
-  if(s.pt>1&&!s.buddy){s.buddy=true;buddy.visible=true;say('Your neighbour boards again')}
-  if(s.pt>=STOP){s.phase='run';s.t=0;s.next=30;PL.visible=false;say('Agla station: '+ST[s.seg+1])}}
- if(s.phase==='run'&&s.plat)PL.position.z+=d;
+  if(s.t>=GAP){s.seg++;for(const h of s.hz)sc.remove(h.m);s.hz=[];s.score+=50;s.plat=false;if(s.seg>=8){s.phase='stop';return end('win')}s.phase='stop';s.pt=0;s.depart=false;say(ST[s.seg]+'. Dhakka-mukki!')}}
+ else{s.pt+=dt;if(!s.depart)PL.position.z+=(-1-PL.position.z)*Math.min(1,dt*2);if(!s.depart&&s.pt>1.2){s.depart=true;s.shake=.12;say('Doors closing. Agla station: '+ST[s.seg+1])}
+  if(s.pt>.6&&!s.buddy){s.buddy=true;buddy.visible=true;say('Your neighbour boards again')}
+  if(s.pt>=STOP){s.phase='run';s.t=0;s.next=30}}
+ if(s.depart||(s.phase==='run'&&s.plat)){PL.position.z+=d;if(s.depart&&PL.position.z>60){PL.visible=false;s.depart=false}}
  for(const h of s.hz)h.m.position.z+=d;s.hz=s.hz.filter(h=>{if(h.m.position.z>HZ[h.t].hw+14){sc.remove(h.m);return false}return true});
  if(s.ap>=0&&!s.dying){s.ap+=dt;s.y=1.5*Math.sin(Math.PI*Math.min(1,s.ap/AIR));if(s.ap>=AIR){s.ap=-1;s.y=0;s.stumble=.5;say('Stumbled!')}}
  s.stumble=Math.max(0,s.stumble-dt);s.cool=Math.max(0,s.cool-dt);
