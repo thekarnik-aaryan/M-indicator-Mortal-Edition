@@ -22,7 +22,7 @@ A chaotic pixel-art survival game inspired by Mumbai's Western Line.
 
 ## Running the game
 
-Open `index.html` in your browser.
+Open `hang-on-western-line.html` in your browser.
 
 ## Tech Stack
 - HTML5
