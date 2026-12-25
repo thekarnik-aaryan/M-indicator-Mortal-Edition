@@ -56,3 +56,12 @@ The run view now creates simple coloured box meshes for active hazards from the
 authoritative `HazardDef` bounds. Mast, low barrier, pillar and passing-train
 visuals follow the interpolated simulation positions. These meshes are view-only;
 collision and hazard lifecycle remain owned by the simulation.
+
+## First visual pass: coach and player
+
+The greybox coach now has a white/grey body with pink side stripes, dark window
+panels, framed door panels and metallic lower trim. The player placeholder is
+replaced by a simple low-poly hanging character assembled from primitive meshes.
+These are presentation-only changes: the PlayerAvatar root, simulation coordinates,
+hazard hitboxes and collision code are unchanged. This is an initial style pass,
+not final character animation or production art.

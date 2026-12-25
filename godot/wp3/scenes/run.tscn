@@ -99,6 +99,81 @@ albedo_color = Color(0.93, 0.45, 0.18, 1)
 [sub_resource type="BoxMesh" id="BoxMesh_5qj7y"]
 size = Vector3(0.3, 1.75, 0.4)
 
+
+[sub_resource type="StandardMaterial3D" id="Mat_Train_White"]
+albedo_color = Color(0.88, 0.9, 0.88, 1)
+roughness = 0.78
+
+[sub_resource type="StandardMaterial3D" id="Mat_Train_Pink"]
+albedo_color = Color(0.82, 0.12, 0.36, 1)
+roughness = 0.68
+
+[sub_resource type="StandardMaterial3D" id="Mat_Window"]
+albedo_color = Color(0.055, 0.12, 0.19, 1)
+metallic = 0.18
+roughness = 0.24
+
+[sub_resource type="StandardMaterial3D" id="Mat_Door"]
+albedo_color = Color(0.16, 0.2, 0.24, 1)
+metallic = 0.35
+roughness = 0.48
+
+[sub_resource type="StandardMaterial3D" id="Mat_Trim"]
+albedo_color = Color(0.72, 0.75, 0.77, 1)
+metallic = 0.55
+roughness = 0.36
+
+[sub_resource type="StandardMaterial3D" id="Mat_Player_Shirt"]
+albedo_color = Color(0.12, 0.32, 0.68, 1)
+roughness = 0.82
+
+[sub_resource type="StandardMaterial3D" id="Mat_Player_Pants"]
+albedo_color = Color(0.12, 0.15, 0.2, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="Mat_Player_Skin"]
+albedo_color = Color(0.62, 0.39, 0.26, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="Mesh_Pink_Lower"]
+size = Vector3(0.09, 0.16, 130)
+
+[sub_resource type="BoxMesh" id="Mesh_Pink_Upper"]
+size = Vector3(0.09, 0.12, 130)
+
+[sub_resource type="BoxMesh" id="Mesh_Window"]
+size = Vector3(0.08, 1.15, 3.4)
+
+[sub_resource type="BoxMesh" id="Mesh_DoorPanel"]
+size = Vector3(0.1, 2.15, 1.45)
+
+[sub_resource type="BoxMesh" id="Mesh_DoorGlass"]
+size = Vector3(0.035, 0.85, 0.92)
+
+[sub_resource type="BoxMesh" id="Mesh_Trim"]
+size = Vector3(0.07, 0.055, 130)
+
+[sub_resource type="CapsuleMesh" id="Mesh_Player_Torso"]
+radius = 0.24
+height = 1.05
+radial_segments = 8
+rings = 4
+
+[sub_resource type="SphereMesh" id="Mesh_Player_Head"]
+radius = 0.19
+height = 0.38
+radial_segments = 10
+rings = 6
+
+[sub_resource type="CapsuleMesh" id="Mesh_Player_Limb"]
+radius = 0.075
+height = 0.62
+radial_segments = 7
+rings = 3
+
+[sub_resource type="BoxMesh" id="Mesh_Player_Shoe"]
+size = Vector3(0.16, 0.11, 0.25)
+
 [node name="Run" type="Node3D" unique_id=1726517248]
 script = ExtResource("1_hnrwf")
 
@@ -201,6 +276,183 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.53, 2.3, 60)
 material_override = SubResource("StandardMaterial3D_47ec3")
 mesh = SubResource("BoxMesh_hge7r")
 
+[node name="LiveryLowerStripe" type="MeshInstance3D" parent="World/Train"]
+position = Vector3(1.54, 1.25, 0)
+mesh = SubResource("Mesh_Pink_Lower")
+material_override = SubResource("Mat_Train_Pink")
+
+[node name="LiveryUpperStripe" type="MeshInstance3D" parent="World/Train"]
+position = Vector3(1.54, 3.35, 0)
+mesh = SubResource("Mesh_Pink_Upper")
+material_override = SubResource("Mat_Train_Pink")
+
+[node name="WindowBand" type="Node3D" parent="World/Train"]
+[node name="Window_0" type="MeshInstance3D" parent="World/Train/WindowBand"]
+position = Vector3(1.545, 2.72, -54)
+mesh = SubResource("Mesh_Window")
+material_override = SubResource("Mat_Window")
+
+[node name="Window_1" type="MeshInstance3D" parent="World/Train/WindowBand"]
+position = Vector3(1.545, 2.72, -42)
+mesh = SubResource("Mesh_Window")
+material_override = SubResource("Mat_Window")
+
+[node name="Window_2" type="MeshInstance3D" parent="World/Train/WindowBand"]
+position = Vector3(1.545, 2.72, -30)
+mesh = SubResource("Mesh_Window")
+material_override = SubResource("Mat_Window")
+
+[node name="Window_3" type="MeshInstance3D" parent="World/Train/WindowBand"]
+position = Vector3(1.545, 2.72, -18)
+mesh = SubResource("Mesh_Window")
+material_override = SubResource("Mat_Window")
+
+[node name="Window_4" type="MeshInstance3D" parent="World/Train/WindowBand"]
+position = Vector3(1.545, 2.72, -6)
+mesh = SubResource("Mesh_Window")
+material_override = SubResource("Mat_Window")
+
+[node name="Window_5" type="MeshInstance3D" parent="World/Train/WindowBand"]
+position = Vector3(1.545, 2.72, 6)
+mesh = SubResource("Mesh_Window")
+material_override = SubResource("Mat_Window")
+
+[node name="Window_6" type="MeshInstance3D" parent="World/Train/WindowBand"]
+position = Vector3(1.545, 2.72, 18)
+mesh = SubResource("Mesh_Window")
+material_override = SubResource("Mat_Window")
+
+[node name="Window_7" type="MeshInstance3D" parent="World/Train/WindowBand"]
+position = Vector3(1.545, 2.72, 30)
+mesh = SubResource("Mesh_Window")
+material_override = SubResource("Mat_Window")
+
+[node name="Window_8" type="MeshInstance3D" parent="World/Train/WindowBand"]
+position = Vector3(1.545, 2.72, 42)
+mesh = SubResource("Mesh_Window")
+material_override = SubResource("Mat_Window")
+
+[node name="Window_9" type="MeshInstance3D" parent="World/Train/WindowBand"]
+position = Vector3(1.545, 2.72, 54)
+mesh = SubResource("Mesh_Window")
+material_override = SubResource("Mat_Window")
+
+[node name="DoorPanels" type="Node3D" parent="World/Train"]
+[node name="DoorPanel_0" type="MeshInstance3D" parent="World/Train/DoorPanels"]
+position = Vector3(1.57, 2.2, -60)
+mesh = SubResource("Mesh_DoorPanel")
+material_override = SubResource("Mat_Door")
+
+[node name="DoorGlass_0" type="MeshInstance3D" parent="World/Train/DoorPanels"]
+position = Vector3(1.63, 2.62, -60)
+mesh = SubResource("Mesh_DoorGlass")
+material_override = SubResource("Mat_Window")
+
+[node name="DoorPanel_1" type="MeshInstance3D" parent="World/Train/DoorPanels"]
+position = Vector3(1.57, 2.2, -48)
+mesh = SubResource("Mesh_DoorPanel")
+material_override = SubResource("Mat_Door")
+
+[node name="DoorGlass_1" type="MeshInstance3D" parent="World/Train/DoorPanels"]
+position = Vector3(1.63, 2.62, -48)
+mesh = SubResource("Mesh_DoorGlass")
+material_override = SubResource("Mat_Window")
+
+[node name="DoorPanel_2" type="MeshInstance3D" parent="World/Train/DoorPanels"]
+position = Vector3(1.57, 2.2, -36)
+mesh = SubResource("Mesh_DoorPanel")
+material_override = SubResource("Mat_Door")
+
+[node name="DoorGlass_2" type="MeshInstance3D" parent="World/Train/DoorPanels"]
+position = Vector3(1.63, 2.62, -36)
+mesh = SubResource("Mesh_DoorGlass")
+material_override = SubResource("Mat_Window")
+
+[node name="DoorPanel_3" type="MeshInstance3D" parent="World/Train/DoorPanels"]
+position = Vector3(1.57, 2.2, -24)
+mesh = SubResource("Mesh_DoorPanel")
+material_override = SubResource("Mat_Door")
+
+[node name="DoorGlass_3" type="MeshInstance3D" parent="World/Train/DoorPanels"]
+position = Vector3(1.63, 2.62, -24)
+mesh = SubResource("Mesh_DoorGlass")
+material_override = SubResource("Mat_Window")
+
+[node name="DoorPanel_4" type="MeshInstance3D" parent="World/Train/DoorPanels"]
+position = Vector3(1.57, 2.2, -12)
+mesh = SubResource("Mesh_DoorPanel")
+material_override = SubResource("Mat_Door")
+
+[node name="DoorGlass_4" type="MeshInstance3D" parent="World/Train/DoorPanels"]
+position = Vector3(1.63, 2.62, -12)
+mesh = SubResource("Mesh_DoorGlass")
+material_override = SubResource("Mat_Window")
+
+[node name="DoorPanel_5" type="MeshInstance3D" parent="World/Train/DoorPanels"]
+position = Vector3(1.57, 2.2, 0)
+mesh = SubResource("Mesh_DoorPanel")
+material_override = SubResource("Mat_Door")
+
+[node name="DoorGlass_5" type="MeshInstance3D" parent="World/Train/DoorPanels"]
+position = Vector3(1.63, 2.62, 0)
+mesh = SubResource("Mesh_DoorGlass")
+material_override = SubResource("Mat_Window")
+
+[node name="DoorPanel_6" type="MeshInstance3D" parent="World/Train/DoorPanels"]
+position = Vector3(1.57, 2.2, 12)
+mesh = SubResource("Mesh_DoorPanel")
+material_override = SubResource("Mat_Door")
+
+[node name="DoorGlass_6" type="MeshInstance3D" parent="World/Train/DoorPanels"]
+position = Vector3(1.63, 2.62, 12)
+mesh = SubResource("Mesh_DoorGlass")
+material_override = SubResource("Mat_Window")
+
+[node name="DoorPanel_7" type="MeshInstance3D" parent="World/Train/DoorPanels"]
+position = Vector3(1.57, 2.2, 24)
+mesh = SubResource("Mesh_DoorPanel")
+material_override = SubResource("Mat_Door")
+
+[node name="DoorGlass_7" type="MeshInstance3D" parent="World/Train/DoorPanels"]
+position = Vector3(1.63, 2.62, 24)
+mesh = SubResource("Mesh_DoorGlass")
+material_override = SubResource("Mat_Window")
+
+[node name="DoorPanel_8" type="MeshInstance3D" parent="World/Train/DoorPanels"]
+position = Vector3(1.57, 2.2, 36)
+mesh = SubResource("Mesh_DoorPanel")
+material_override = SubResource("Mat_Door")
+
+[node name="DoorGlass_8" type="MeshInstance3D" parent="World/Train/DoorPanels"]
+position = Vector3(1.63, 2.62, 36)
+mesh = SubResource("Mesh_DoorGlass")
+material_override = SubResource("Mat_Window")
+
+[node name="DoorPanel_9" type="MeshInstance3D" parent="World/Train/DoorPanels"]
+position = Vector3(1.57, 2.2, 48)
+mesh = SubResource("Mesh_DoorPanel")
+material_override = SubResource("Mat_Door")
+
+[node name="DoorGlass_9" type="MeshInstance3D" parent="World/Train/DoorPanels"]
+position = Vector3(1.63, 2.62, 48)
+mesh = SubResource("Mesh_DoorGlass")
+material_override = SubResource("Mat_Window")
+
+[node name="DoorPanel_10" type="MeshInstance3D" parent="World/Train/DoorPanels"]
+position = Vector3(1.57, 2.2, 60)
+mesh = SubResource("Mesh_DoorPanel")
+material_override = SubResource("Mat_Door")
+
+[node name="DoorGlass_10" type="MeshInstance3D" parent="World/Train/DoorPanels"]
+position = Vector3(1.63, 2.62, 60)
+mesh = SubResource("Mesh_DoorGlass")
+material_override = SubResource("Mat_Window")
+
+[node name="CoachLowerTrim" type="MeshInstance3D" parent="World/Train"]
+position = Vector3(1.55, 1.05, 0)
+mesh = SubResource("Mesh_Trim")
+material_override = SubResource("Mat_Trim")
+
 [node name="Track" type="Node3D" parent="World" unique_id=1120488146]
 
 [node name="Ground" type="MeshInstance3D" parent="World/Track" unique_id=1539701984]
@@ -232,6 +484,57 @@ mesh = SubResource("BoxMesh_j6y2d")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.05, 0.9, 0)
 
 [node name="Body" type="MeshInstance3D" parent="World/PlayerAvatar" unique_id=1855370682]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.875, 0)
-material_override = SubResource("StandardMaterial3D_yoial")
-mesh = SubResource("BoxMesh_5qj7y")
+position = Vector3(0, 1.02, 0)
+material_override = SubResource("Mat_Player_Shirt")
+mesh = SubResource("Mesh_Player_Torso")
+
+[node name="Head" type="MeshInstance3D" parent="World/PlayerAvatar"]
+position = Vector3(0, 1.72, 0)
+material_override = SubResource("Mat_Player_Skin")
+mesh = SubResource("Mesh_Player_Head")
+
+[node name="LeftArm" type="MeshInstance3D" parent="World/PlayerAvatar"]
+position = Vector3(-0.29, 1.18, -0.03)
+rotation = Vector3(0, 0, -1.0)
+material_override = SubResource("Mat_Player_Shirt")
+mesh = SubResource("Mesh_Player_Limb")
+
+[node name="RightArm" type="MeshInstance3D" parent="World/PlayerAvatar"]
+position = Vector3(-0.29, 1.18, 0.03)
+rotation = Vector3(0, 0, -1.0)
+material_override = SubResource("Mat_Player_Shirt")
+mesh = SubResource("Mesh_Player_Limb")
+
+[node name="LeftHand" type="MeshInstance3D" parent="World/PlayerAvatar"]
+position = Vector3(-0.57, 1.43, -0.03)
+material_override = SubResource("Mat_Player_Skin")
+mesh = SubResource("Mesh_Player_Head")
+scale = Vector3(0.42, 0.42, 0.42)
+
+[node name="RightHand" type="MeshInstance3D" parent="World/PlayerAvatar"]
+position = Vector3(-0.57, 1.43, 0.03)
+material_override = SubResource("Mat_Player_Skin")
+mesh = SubResource("Mesh_Player_Head")
+scale = Vector3(0.42, 0.42, 0.42)
+
+[node name="LeftLeg" type="MeshInstance3D" parent="World/PlayerAvatar"]
+position = Vector3(0.13, 0.43, -0.1)
+rotation = Vector3(0, 0, -0.15)
+material_override = SubResource("Mat_Player_Pants")
+mesh = SubResource("Mesh_Player_Limb")
+
+[node name="RightLeg" type="MeshInstance3D" parent="World/PlayerAvatar"]
+position = Vector3(-0.13, 0.43, 0.1)
+rotation = Vector3(0, 0, 0.15)
+material_override = SubResource("Mat_Player_Pants")
+mesh = SubResource("Mesh_Player_Limb")
+
+[node name="LeftShoe" type="MeshInstance3D" parent="World/PlayerAvatar"]
+position = Vector3(0.12, 0.08, -0.1)
+material_override = SubResource("Mat_Player_Pants")
+mesh = SubResource("Mesh_Player_Shoe")
+
+[node name="RightShoe" type="MeshInstance3D" parent="World/PlayerAvatar"]
+position = Vector3(-0.12, 0.08, 0.1)
+material_override = SubResource("Mat_Player_Pants")
+mesh = SubResource("Mesh_Player_Shoe")
