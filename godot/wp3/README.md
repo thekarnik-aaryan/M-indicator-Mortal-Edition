@@ -48,3 +48,11 @@ control how many catch-required gaps a segment may contain (see the validator he
 
 Hazard, platform and neighbour rendering, HUD, menus, touch controls, audio, art, export presets, performance
 measurement on devices. Keyboard: Down/S thrust (hold), Space/Up/W jump, X/E shove.
+
+
+## Greybox hazard visuals
+
+The run view now creates simple coloured box meshes for active hazards from the
+authoritative `HazardDef` bounds. Mast, low barrier, pillar and passing-train
+visuals follow the interpolated simulation positions. These meshes are view-only;
+collision and hazard lifecycle remain owned by the simulation.
