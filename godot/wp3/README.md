@@ -65,3 +65,13 @@ replaced by a simple low-poly hanging character assembled from primitive meshes.
 These are presentation-only changes: the PlayerAvatar root, simulation coordinates,
 hazard hitboxes and collision code are unchanged. This is an initial style pass,
 not final character animation or production art.
+
+## Visual pass 2 — coach and railway detail
+
+This pass adds presentation-only geometry through three small view scripts:
+
+- `coach_detail_builder.gd`: window framing, door jambs and grab rails, roof ribs and vents, bogies, wheels, and coach markings.
+- `player_detail_builder.gd`: additional clothing seams, hair silhouette, neck, wrist and shoe details.
+- `track_detail_builder.gd`: track sleepers, rail seats, catenary poles, arms, insulators and overhead wires.
+
+These nodes are children of the existing view scene. They do not read or write simulation state and do not alter hitboxes, hazard definitions, or player coordinates. They are deliberately low-poly and use shared materials created once per builder.

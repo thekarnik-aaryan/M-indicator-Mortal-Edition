@@ -4,6 +4,9 @@
 [ext_resource type="Script" path="res://scripts/view/sim_runner.gd" id="2_nv0xg"]
 [ext_resource type="Script" path="res://scripts/view/world_view.gd" id="3_wkjl6"]
 [ext_resource type="Script" path="res://scripts/view/camera_rig.gd" id="4_8hhj8"]
+[ext_resource type="Script" path="res://scripts/view/coach_detail_builder.gd" id="5_coach"]
+[ext_resource type="Script" path="res://scripts/view/player_detail_builder.gd" id="6_player"]
+[ext_resource type="Script" path="res://scripts/view/track_detail_builder.gd" id="7_track"]
 
 [sub_resource type="Environment" id="Environment_brq1p"]
 background_mode = 1
@@ -198,6 +201,9 @@ near = 0.1
 far = 260.0
 
 [node name="Train" type="Node3D" parent="World" unique_id=1977001512]
+
+[node name="CoachDetails" type="Node3D" parent="World/Train"]
+script = ExtResource("5_coach")
 
 [node name="CoachBody" type="MeshInstance3D" parent="World/Train" unique_id=1058203795]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.4, 0)
@@ -455,6 +461,9 @@ material_override = SubResource("Mat_Trim")
 
 [node name="Track" type="Node3D" parent="World" unique_id=1120488146]
 
+[node name="TrackDetails" type="Node3D" parent="World/Track"]
+script = ExtResource("7_track")
+
 [node name="Ground" type="MeshInstance3D" parent="World/Track" unique_id=1539701984]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, -0.1, -70)
 material_override = SubResource("StandardMaterial3D_hvn1h")
@@ -482,6 +491,9 @@ mesh = SubResource("BoxMesh_j6y2d")
 
 [node name="PlayerAvatar" type="Node3D" parent="World" unique_id=454679472]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.05, 0.9, 0)
+
+[node name="CharacterDetails" type="Node3D" parent="World/PlayerAvatar"]
+script = ExtResource("6_player")
 
 [node name="Body" type="MeshInstance3D" parent="World/PlayerAvatar" unique_id=1855370682]
 position = Vector3(0, 1.02, 0)
