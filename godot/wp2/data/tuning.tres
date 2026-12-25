@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="Tuning" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/hazard_def.gd" id="1_jw4qj"]
+[ext_resource type="Resource" path="res://data/hazards/mast.tres" id="2_6dm2j"]
+[ext_resource type="Resource" path="res://data/hazards/low.tres" id="3_s688y"]
+[ext_resource type="Resource" path="res://data/hazards/pillar.tres" id="4_vdx4r"]
+[ext_resource type="Resource" path="res://data/hazards/passing.tres" id="5_bak2p"]
+[ext_resource type="Script" path="res://scripts/data/tuning.gd" id="6_0waew"]
+
+[resource]
+script = ExtResource("6_0waew")
+hazard_defs = Array[ExtResource("1_jw4qj")]([ExtResource("2_6dm2j"), ExtResource("3_s688y"), ExtResource("4_vdx4r"), ExtResource("5_bak2p")])
+generate_hazards = true
