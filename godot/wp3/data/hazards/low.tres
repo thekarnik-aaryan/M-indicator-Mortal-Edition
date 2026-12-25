@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="HazardDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/hazard_def.gd" id="1_0cvc7"]
+
+[resource]
+script = ExtResource("1_0cvc7")
+kind = 2
+x0 = 1.5
+x1 = 2.8
+y0 = 0.9
+y1 = 1.5
+half_width = 0.7
+dodge = 1
+weight_early = 0.3
+weight_late = 0.3
