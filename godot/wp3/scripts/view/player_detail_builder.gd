@@ -11,6 +11,16 @@ func _ready() -> void:
     _sphere("Neck", Vector3(0.0, 1.53, 0.0), Vector3(0.105, 0.15, 0.105), skin)
     _sphere("HairCap", Vector3(0.015, 1.82, 0.0), Vector3(0.195, 0.105, 0.195), hair)
     _box("HairBack", Vector3(0.17, 0.22, 0.27), Vector3(0.08, 1.72, 0.0), hair)
+    # Face reads from the outside-facing camera (+X).
+    var eye := _material(Color(0.035, 0.03, 0.028), 0.92)
+    _sphere("EyeNear", Vector3(0.176, 1.765, -0.060), Vector3(0.026, 0.022, 0.022), eye)
+    _sphere("EyeFar", Vector3(0.176, 1.765, 0.060), Vector3(0.026, 0.022, 0.022), eye)
+    _box("Nose", Vector3(0.055, 0.075, 0.07), Vector3(0.205, 1.715, 0.0), skin)
+    # A compact commuter backpack gives the silhouette more personality.
+    var bag := _material(Color(0.075, 0.12, 0.18), 0.0)
+    _box("Backpack", Vector3(0.25, 0.48, 0.30), Vector3(0.12, 1.08, 0.16), bag)
+    _box("BackpackTop", Vector3(0.24, 0.10, 0.28), Vector3(0.12, 1.36, 0.16), seam)
+    _box("BackpackPocket", Vector3(0.26, 0.17, 0.06), Vector3(0.255, 0.99, 0.16), bag)
     _box("ShirtHem", Vector3(0.38, 0.075, 0.34), Vector3(0.0, 0.49, 0.0), seam)
     _box("ShirtSideSeam", Vector3(0.025, 0.62, 0.29), Vector3(0.205, 1.02, 0.0), seam)
     _box("Belt", Vector3(0.34, 0.07, 0.29), Vector3(0.0, 0.51, 0.0), shoe)

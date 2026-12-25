@@ -20,6 +20,7 @@ func _ready() -> void:
     _yellow = _mat(Color(0.95, 0.68, 0.12), 0.35, 0.4)
     _rubber = _mat(Color(0.035, 0.04, 0.045), 0.0, 0.95)
     _add_window_frames()
+    _add_window_grilles()
     _add_door_details()
     _add_roof_details()
     _add_bogies_and_wheels()
@@ -71,6 +72,20 @@ func _add_window_frames() -> void:
         _box(self, "WindowFrameBack_%02d" % i, Vector3(0.075, half_y * 2.0, 0.065), Vector3(x, WINDOW_Y, z + half_z), _steel)
         _box(self, "WindowDivider_%02d" % i, Vector3(0.085, half_y * 2.0, 0.045), Vector3(x + 0.008, WINDOW_Y, z), _steel)
 
+
+func _add_window_grilles() -> void:
+    # Open-window safety bars are a recognisable feature of Mumbai suburban stock.
+    # They sit slightly proud of the tinted window plane and do not affect collision.
+    for i in range(WINDOW_ZS.size()):
+        var z: float = WINDOW_ZS[i]
+        var x := BODY_X + 0.105
+        for bar_index in range(4):
+            var bar_z := z - 1.20 + float(bar_index) * 0.80
+            _cylinder(self, "WindowVerticalBar_%02d_%02d" % [i, bar_index], 0.025, 1.12, Vector3(x, WINDOW_Y, bar_z), _steel)
+        for bar_index in range(2):
+            var bar_y := WINDOW_Y - 0.25 + float(bar_index) * 0.48
+            _box(self, "WindowHorizontalBar_%02d_%02d" % [i, bar_index], Vector3(0.045, 0.045, 3.25), Vector3(x, bar_y, z), _steel)
+
 func _add_door_details() -> void:
     for i in range(DOOR_ZS.size()):
         var z: float = DOOR_ZS[i]
@@ -108,5 +123,26 @@ func _add_coach_markings() -> void:
     sign.position = Vector3(1.61, 3.62, -2.0)
     sign.rotation.y = PI * 0.5
     add_child(sign)
+    var route := Label3D.new()
+    route.name = "WesternRouteMarking"
+    route.text = "पश्चिम रेल्वे  /  WESTERN RAILWAY"
+    route.font_size = 22
+    route.pixel_size = 0.005
+    route.modulate = Color(0.18, 0.20, 0.21)
+    route.position = Vector3(1.62, 1.55, 18.0)
+    route.rotation.y = PI * 0.5
+    add_child(route)
+    var destination := Label3D.new()
+    destination.name = "DestinationBoard"
+    destination.text = "CHURCHGATE  -  DADAR"
+    destination.font_size = 28
+    destination.pixel_size = 0.005
+    destination.modulate = Color(0.96, 0.79, 0.25)
+    destination.position = Vector3(1.63, 3.85, -38.0)
+    destination.rotation.y = PI * 0.5
+    destination.outline_size = 5
+    destination.outline_modulate = Color(0.05, 0.07, 0.09)
+    add_child(destination)
     for z in [-58.0, -34.0, -10.0, 14.0, 38.0, 58.0]:
         _box(self, "BodySeam_%s" % str(z), Vector3(0.035, 2.65, 0.035), Vector3(1.56, 2.45, z), _white)
+        _box(self, "DoorStepGrip_%s" % str(z), Vector3(0.10, 0.055, 1.15), Vector3(1.77, 0.91, z), _yellow)
