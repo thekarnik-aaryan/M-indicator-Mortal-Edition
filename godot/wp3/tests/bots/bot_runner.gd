@@ -27,6 +27,14 @@ static func play(sim: Simulation, bot: BotBase, max_ticks: int = 40000, record_b
                 stats["spawned"] += sim.run.sched_kinds.size()
                 for tier in sim.run.sched_tiers:
                     stats["catch_pairs"] += tier
+            elif type == SimTypes.EventType.ARRIVED and not e.get("stopped", true):
+                # Fast Local builds the next segment schedule without changing FSM state.
+                # Count that schedule here just as a stopped segment is counted on RUNNING.
+                for k in sim.run.sched_kinds:
+                    stats["kinds"][k] += 1
+                stats["spawned"] += sim.run.sched_kinds.size()
+                for tier in sim.run.sched_tiers:
+                    stats["catch_pairs"] += tier
             elif type == SimTypes.EventType.STATE_CHANGED and e["to"] == SimTypes.State.ARRIVING:
                 # Hazards that have not yet passed the player must not exist.
                 for h in sim.run.hazards:
@@ -42,10 +50,14 @@ static func play(sim: Simulation, bot: BotBase, max_ticks: int = 40000, record_b
 
 
 ## A fresh simulation with hazard generation enabled (the shipped configuration).
-static func make_sim(run_seed: int, tier_b_max: int = 1) -> Simulation:
+static func make_sim(
+    run_seed: int,
+    tier_b_max: int = 1,
+    service: int = SimTypes.Service.SLOW_LOCAL
+) -> Simulation:
     var t := Tuning.new()
     t.generate_hazards = true
     t.tier_b_max_per_segment = tier_b_max
     var sim := Simulation.new(t)
-    sim.start_run(run_seed)
+    sim.start_run(run_seed, service)
     return sim

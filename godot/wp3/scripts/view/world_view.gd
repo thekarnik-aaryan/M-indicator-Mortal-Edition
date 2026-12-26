@@ -184,14 +184,16 @@ func _apply_world_lighting() -> void:
     var world_environment := get_node_or_null("WorldEnvironment") as WorldEnvironment
     if world_environment != null and world_environment.environment != null:
         var environment := world_environment.environment
-        environment.background_color = Color(0.55, 0.75, 0.88)
-        environment.ambient_light_color = Color(0.78, 0.83, 0.84)
-        environment.ambient_light_energy = 0.82
+        environment.background_color = Color("#8fb8c7")
+        environment.ambient_light_color = Color("#879da0")
+        environment.ambient_light_energy = 0.76
         environment.fog_enabled = true
-        environment.fog_light_color = Color(0.60, 0.74, 0.79)
-        environment.fog_density = 0.0018
+        environment.fog_light_color = Color("#bdc9c5")
+        environment.fog_density = 0.00125
+        environment.tonemap_mode = Environment.TONE_MAPPER_FILMIC
     var sun := get_node_or_null("Sun") as DirectionalLight3D
     if sun != null:
-        sun.light_energy = 1.15
+        sun.light_energy = 1.22
+        sun.light_color = Color("#ffe2c0")
         sun.shadow_enabled = true
         sun.directional_shadow_max_distance = 90.0

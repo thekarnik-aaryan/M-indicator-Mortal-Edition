@@ -27,7 +27,7 @@ The approved visual reference is an interior-aisle composition. The existing M-I
 
 ## Validation
 
-The container used to prepare this package did not have the Godot 4.8 executable, so a live engine parse, render, and runtime test could not be run here. The gameplay simulation and collision scripts were not intentionally changed. Run the existing suite locally in PowerShell from the project root:
+The container used to prepare this package did not have the Godot 4.8 executable, so a live engine parse, render, and runtime test could not be run here. This package adds Fast Local service selection, service-specific speeds, and station pass-through handling; it preserves the existing player movement rules, collision mathematics, hitbox dimensions, hazard definitions, and the Slow Local route. Run the suite locally in PowerShell from the project root:
 
 ```powershell
 godot --headless --path . --import
@@ -38,6 +38,41 @@ Then launch the project in the Godot editor and visually inspect it at 1920x1080
 
 ## Boundaries
 
-- No simulation rules, deterministic RNG, hazard schedules, collision math, or `HazardDef` dimensions were deliberately changed.
-- Train, player, platform, city, crowd, and hazard visuals are presentation-only.
+- Slow Local uses the provisional owner-supplied station-based speed increments, retains its all-station stop pattern, and keeps the existing player rules, collision math, and hazard definitions.
+- Fast Local adds only the approved m/s speed-increment progression and stop/pass pattern; no new moves, hazard types, controls, or dodge rules were introduced.
+- Train, player, platform, city, crowd, and hazard visuals remain presentation-only.
 - This is a procedural low-poly art pass. Custom production-quality character/coach GLB assets, detailed texture atlases, audio, animation, touch controls, and device performance tuning remain future work.
+
+
+## Western Line district environments (current nine-station slice)
+
+The scenery now changes by inter-station segment rather than repeating one generic city block. The route stays view-only: it reads `RunState.seg`, selects the matching environment, and keeps the existing scrolling model. A single district geometry set is active at a time and is replaced at the station stop, limiting hidden scenery memory on mobile.
+
+| Segment | Visual identity | Main motifs |
+|---|---|---|
+| Churchgate → Marine Lines | South Mumbai civic core | Heritage stone façades, civic tower silhouette and maidan greenery |
+| Marine Lines → Charni Road | Coastal edge | Sea horizon, promenade, seawall and palms |
+| Charni Road → Grant Road | Girgaon residential streets | Chawl-like mid-rises, balconies, rooftop tanks and laundry |
+| Grant Road → Mumbai Central | Market district | Shopfronts, awnings, street signage and denser façades |
+| Mumbai Central → Mahalaxmi | Rail corridor | Larger rail sheds, yard gantries and railway structures |
+| Mahalaxmi → Lower Parel | Green edge | Open infield, running-track strip, fence and trees |
+| Lower Parel → Prabhadevi | Mill lands to high-rises | Brick mill warehouses, chimneys, newer towers and construction crane |
+| Prabhadevi → Dadar | Dense urban junction | Compressed residential blocks, shops and pedestrian footbridge |
+
+These are stylised corridor-inspired profiles, not survey-accurate trackside reconstructions. Specific landmark placement should be checked against route photography before being treated as literal. The station platform also changes canopy/sign palette and visible commuter count by station.
+
+A focused profile test was added at `tests/test_environment_profiles.gd`; it checks the eight route pairs, distinct styles and boundary clamping. The simulation, schedule generation, solvability validator, hitboxes and collision math were not changed by this environment pass.
+
+
+## Services
+
+- **Slow Local** (default): stops at all nine stations from Churchgate to Dadar and uses the provisional Slow Local m/s increment table.
+- **Fast Local**: uses the owner-approved provisional speed-increment table in m/s, cumulatively added to the existing 16.0 m/s base. On the current route its target speed progresses from 17.45 to 31.80 m/s. It stops only at Churchgate, Mumbai Central and Dadar. Marine Lines, Charni Road, Grant Road, Mahalaxmi, Lower Parel and Prabhadevi are passed without entering ARRIVING or DWELL.
+
+The Fast Local stopping pattern and both provisional m/s increment tables are explicit project decisions. No other gameplay rules are changed by the service selection. Hazard schedules are generated and validated using the service-specific speed and each segment's actual stop/pass boundary.
+Implementation details and the exact station/speed configuration are documented in [FAST_LOCAL_IMPLEMENTATION.md](FAST_LOCAL_IMPLEMENTATION.md).
+
+
+## WP3 Graphics Refresh
+
+See [GRAPHICS_REFRESH.md](GRAPHICS_REFRESH.md) for the environment/railway art pass. It updates district architecture, facades, landmarks, track detail and lighting while keeping simulation and gameplay data untouched.

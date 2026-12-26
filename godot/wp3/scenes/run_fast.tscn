@@ -1,0 +1,6 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/run.tscn" id="1_run"]
+
+[node name="RunFastLocal" instance=ExtResource("1_run")]
+service_mode = 1

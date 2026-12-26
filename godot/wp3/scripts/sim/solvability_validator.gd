@@ -94,7 +94,9 @@ static func merge_ok(t: Tuning, sch: HazardSchedule, first: int, last: int, v: f
 
 
 ## Distance travelled when ARRIVING begins (RUNNING speed is constant until then).
-static func arrival_distance(t: Tuning, v: float) -> float:
+static func arrival_distance(t: Tuning, v: float, stop_at_end: bool = true) -> float:
+    if not stop_at_end:
+        return Timeline.segment_distance(t, v)
     return v * float(Timeline.arrival_tick(t, v)) / float(t.tick_rate)
 
 
@@ -108,11 +110,13 @@ static func _gap_ticks(t: Tuning, sch: HazardSchedule, i: int, dz: float) -> flo
 ## hazards (and everything after them) later until every pair is solvable, allows
 ## a limited number of catch-required gaps, and drops trailing hazards that would
 ## not clear the player before ARRIVING. Deterministic; never re-rolls or reorders.
-static func repair(t: Tuning, seg: int, sch: HazardSchedule) -> void:
+static func repair(
+    t: Tuning, seg: int, sch: HazardSchedule, service: int = SimTypes.Service.SLOW_LOCAL
+) -> void:
     var n := sch.size()
     if n == 0:
         return
-    var v := Timeline.segment_speed(t, seg)
+    var v := Timeline.segment_speed(t, seg, service)
     var dz := v / float(t.tick_rate)
     if sch.s[0] < t.hazard_first_s:
         sch.shift_from(0, t.hazard_first_s - sch.s[0])
@@ -149,7 +153,7 @@ static func repair(t: Tuning, seg: int, sch: HazardSchedule) -> void:
         if deficit > 0.0:
             sch.shift_from(i, deficit * dz)
         sch.tiers[i] = tier
-    var d_arr := arrival_distance(t, v)
+    var d_arr := arrival_distance(t, v, Timeline.segment_stops_at_end(service, seg))
     while sch.size() > 0:
         var last := sch.size() - 1
         var d := t.hazard_def(sch.kinds[last])
@@ -159,12 +163,14 @@ static func repair(t: Tuning, seg: int, sch: HazardSchedule) -> void:
 
 
 ## Independent re-check of a finished schedule. Empty result means valid.
-static func validate(t: Tuning, seg: int, sch: HazardSchedule) -> PackedStringArray:
+static func validate(
+    t: Tuning, seg: int, sch: HazardSchedule, service: int = SimTypes.Service.SLOW_LOCAL
+) -> PackedStringArray:
     var problems := PackedStringArray()
     var n := sch.size()
     if n == 0:
         return problems
-    var v := Timeline.segment_speed(t, seg)
+    var v := Timeline.segment_speed(t, seg, service)
     var dz := v / float(t.tick_rate)
     if sch.s[0] < t.hazard_first_s - EPS:
         problems.append("first hazard at %.2f m, before %.2f m" % [sch.s[0], t.hazard_first_s])
@@ -203,6 +209,6 @@ static func validate(t: Tuning, seg: int, sch: HazardSchedule) -> PackedStringAr
         problems.append("%d catch-required gaps, limit %d" % [tier_b, t.tier_b_max_per_segment])
     var last := n - 1
     var ld := t.hazard_def(sch.kinds[last])
-    if sch.s[last] + reach_m(t, ld) + t.hazard_clear_margin_m > arrival_distance(t, v) + EPS:
+    if sch.s[last] + reach_m(t, ld) + t.hazard_clear_margin_m > arrival_distance(t, v, Timeline.segment_stops_at_end(service, seg)) + EPS:
         problems.append("last hazard does not clear the player before ARRIVING")
     return problems

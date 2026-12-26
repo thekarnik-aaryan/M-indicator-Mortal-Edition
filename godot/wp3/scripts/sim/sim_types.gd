@@ -3,6 +3,7 @@ extends RefCounted
 ## Shared enums for the simulation. No behaviour.
 
 enum State { DWELL, DEPARTING, RUNNING, ARRIVING, DYING, ENDED }
+enum Service { SLOW_LOCAL, FAST_LOCAL }
 enum Lateral { OUT, IN, COOLDOWN }
 enum Vertical { GROUND, AIR, STUMBLE }
 enum HazardKind { MAST, PILLAR, LOW, PASSING }

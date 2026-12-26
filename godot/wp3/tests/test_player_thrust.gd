@@ -17,6 +17,7 @@ func test_budget_formula() -> void:
     check_eq(PlayerRules.thrust_budget_ticks(t, 16.0), 61, "budget at 16 m/s (1.0125 s)")
     check_eq(PlayerRules.thrust_budget_ticks(t, 24.4), 42, "budget at 24.4 m/s")
     check_eq(PlayerRules.thrust_budget_ticks(t, 30.0), 35, "budget at 30 m/s")
+    check_eq(PlayerRules.thrust_budget_ticks(t, 31.8), 34, "budget at Fast Local's provisional maximum 31.8 m/s")
     check_eq(PlayerRules.thrust_budget_ticks(t, 12.0), 66, "upper clamp 1.10 s")
     check_eq(PlayerRules.thrust_budget_ticks(t, 5.0), 66, "speed floor of 12 m/s")
     check_eq(PlayerRules.thrust_budget_ticks(t, 100.0), 27, "lower clamp 0.45 s")
@@ -26,12 +27,12 @@ func test_budget_clears_passing_train_with_slack() -> void:
     # Passing train danger window is 2 * (7.0 + 0.20) = 14.4 m; thrust latency is 1 tick.
     var min_slack := 1.0
     var v := 16.0
-    while v <= 24.4 + 1e-9:
+    while v <= 31.8 + 1e-9:
         var budget := float(PlayerRules.thrust_budget_ticks(t, v)) / float(t.tick_rate)
         var needed := 1.0 / float(t.tick_rate) + 14.4 / v
         min_slack = minf(min_slack, budget - needed)
         v += 0.1
-    check(min_slack >= 0.07, "timing slack >= 0.07 s at every segment speed (min %.4f s)" % min_slack)
+    check(min_slack >= 0.07, "timing slack >= 0.07 s through the provisional 31.8 m/s maximum (min %.4f s)" % min_slack)
 
 
 func test_press_budget_expiry_and_cooldown() -> void:

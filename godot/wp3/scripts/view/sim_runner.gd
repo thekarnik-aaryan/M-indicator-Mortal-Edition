@@ -12,9 +12,9 @@ func _ready() -> void:
     InputLatch.ensure_actions()
 
 
-func start(tuning: Tuning, run_seed: int) -> void:
+func start(tuning: Tuning, run_seed: int, service: int = SimTypes.Service.SLOW_LOCAL) -> void:
     simulation = Simulation.new(tuning)
-    simulation.start_run(run_seed)
+    simulation.start_run(run_seed, service)
 
 
 ## The current state. Re-fetch it each frame: start_run() replaces the object.

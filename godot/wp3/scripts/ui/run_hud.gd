@@ -27,15 +27,22 @@ func sync_run(run: RunState) -> void:
         return
     var current: int = clampi(run.seg, 0, STATIONS.size() - 1)
     var next: int = mini(current + 1, STATIONS.size() - 1)
+    var service_name := "FAST LOCAL" if run.service == SimTypes.Service.FAST_LOCAL else "SLOW LOCAL"
     var state_text: String = "AT " + STATIONS[current].to_upper() if run.state == SimTypes.State.DWELL else "NEXT: " + STATIONS[next].to_upper()
+    if run.state == SimTypes.State.RUNNING and run.service == SimTypes.Service.FAST_LOCAL:
+        state_text = "NEXT STOP: " + STATIONS[next].to_upper() if Timeline.station_is_stop(run.service, next) else "PASSING: " + STATIONS[next].to_upper()
     if run.state == SimTypes.State.ENDED:
         state_text = "JOURNEY COMPLETE" if run.result == SimTypes.Result.WON else "RUN ENDED"
-    _top_label.text = "WESTERN LINE  /  " + state_text
+    _top_label.text = "WESTERN LINE  /  " + service_name + "  /  " + state_text
     _score_label.text = "%05d  •  %05.0f m" % [roundi(run.score), run.run_distance]
     match run.state:
         SimTypes.State.DWELL: _state_label.text = "STATION STOP  •  BOARDING"
         SimTypes.State.DEPARTING: _state_label.text = "DOORS CLOSING  •  DEPARTING"
-        SimTypes.State.RUNNING: _state_label.text = "SURVIVE THE JOURNEY"
+        SimTypes.State.RUNNING:
+            if run.service == SimTypes.Service.FAST_LOCAL and not Timeline.station_is_stop(run.service, next):
+                _state_label.text = "PASSING " + STATIONS[next].to_upper()
+            else:
+                _state_label.text = "SURVIVE THE JOURNEY"
         SimTypes.State.ARRIVING: _state_label.text = "APPROACHING " + STATIONS[next].to_upper()
         SimTypes.State.DYING: _state_label.text = "HOLD ON"
         SimTypes.State.ENDED: _state_label.text = ""
@@ -181,7 +188,12 @@ func _resume() -> void:
 
 func _restart() -> void:
     get_tree().paused = false
-    get_tree().change_scene_to_file("res://scenes/run.tscn")
+    var scene_path := "res://scenes/run.tscn"
+    if _get_state.is_valid():
+        var run: RunState = _get_state.call()
+        if run != null and run.service == SimTypes.Service.FAST_LOCAL:
+            scene_path = "res://scenes/run_fast.tscn"
+    get_tree().change_scene_to_file(scene_path)
 
 func _menu() -> void:
     get_tree().paused = false

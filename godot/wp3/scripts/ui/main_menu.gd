@@ -7,19 +7,25 @@ const MUTED := Color("#c8c5b7")
 const SAFFRON := Color("#dda84c")
 const MAROON := Color("#8b304e")
 
-var _start_button: Button
+var _start_buttons: Array[Button] = []
 var _starting := false
 
 func _ready() -> void:
     set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     _build_screen()
-    _start_button.grab_focus()
+    _start_buttons[0].grab_focus()
 
 func _unhandled_input(event: InputEvent) -> void:
     if _starting or not (event is InputEventKey) or not event.pressed or event.echo:
         return
-    if event.keycode == KEY_SPACE or event.keycode == KEY_ENTER or event.keycode == KEY_KP_ENTER:
-        _start_run()
+    if event.keycode == KEY_1:
+        _start_run("res://scenes/run.tscn")
+        get_viewport().set_input_as_handled()
+    elif event.keycode == KEY_2:
+        _start_run("res://scenes/run_fast.tscn")
+        get_viewport().set_input_as_handled()
+    elif event.keycode == KEY_SPACE or event.keycode == KEY_ENTER or event.keycode == KEY_KP_ENTER:
+        _start_run("res://scenes/run.tscn")
         get_viewport().set_input_as_handled()
 
 func _build_screen() -> void:
@@ -67,54 +73,68 @@ func _build_screen() -> void:
     _place(tagline, 0.06, 0.651, 0.47, 0.69)
     add_child(tagline)
 
-    _start_button = _make_start_button()
-    _place(_start_button, 0.06, 0.72, 0.285, 0.805)
-    add_child(_start_button)
+    var slow_button := _make_start_button("SLOW LOCAL", "res://scenes/run.tscn", false)
+    _place(slow_button, 0.06, 0.705, 0.285, 0.775)
+    add_child(slow_button)
+    _start_buttons.append(slow_button)
 
-    var hint := _label("PRESS SPACE OR ENTER", 13, MUTED)
+    var slow_note := _label("STOPS AT ALL NINE STATIONS", 12, MUTED)
+    _place(slow_note, 0.06, 0.775, 0.33, 0.805)
+    add_child(slow_note)
+
+    var fast_button := _make_start_button("FAST LOCAL", "res://scenes/run_fast.tscn", true)
+    _place(fast_button, 0.06, 0.812, 0.335, 0.882)
+    add_child(fast_button)
+    _start_buttons.append(fast_button)
+
+    var fast_note := _label("FASTER SPEED PROGRESSION  •  STOPS: CHURCHGATE / MUMBAI CENTRAL / DADAR", 12, MUTED)
+    _place(fast_note, 0.06, 0.882, 0.58, 0.91)
+    add_child(fast_note)
+
+    var hint := _label("PRESS 1 / 2 TO START A SERVICE", 13, MUTED)
     hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
     hint.add_theme_constant_override("outline_size", 2)
     hint.add_theme_color_override("font_outline_color", Color("#263638"))
-    _place(hint, 0.06, 0.82, 0.31, 0.85)
+    _place(hint, 0.06, 0.913, 0.36, 0.94)
     add_child(hint)
 
     # Compact control legend: no boxed cards, no empty panels.
     var controls_title := _label("THE RULES", 15, SAFFRON)
-    _place(controls_title, 0.06, 0.895, 0.18, 0.925)
+    _place(controls_title, 0.06, 0.94, 0.18, 0.965)
     add_child(controls_title)
 
     var controls := _label("A / D  MOVE       SPACE  JUMP + CATCH       S  THRUST       X  SHOVE", 16, PAPER)
     controls.add_theme_constant_override("outline_size", 2)
     controls.add_theme_color_override("font_outline_color", Color("#263638"))
-    _place(controls, 0.06, 0.93, 0.74, 0.97)
+    _place(controls, 0.06, 0.965, 0.74, 0.995)
     add_child(controls)
 
     var note := _label("ONE HIT ENDS THE RUN    •    ESC TO PAUSE", 13, Color("#e2c99c"))
     note.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
     note.add_theme_constant_override("outline_size", 2)
     note.add_theme_color_override("font_outline_color", Color("#263638"))
-    _place(note, 0.68, 0.92, 0.95, 0.96)
+    _place(note, 0.68, 0.95, 0.95, 0.98)
     add_child(note)
 
-func _make_start_button() -> Button:
+func _make_start_button(text_value: String, scene_path: String, fast: bool) -> Button:
     var button := Button.new()
-    button.text = "START JOURNEY     →"
-    button.custom_minimum_size = Vector2(360, 82)
-    button.add_theme_font_size_override("font_size", 23)
+    button.text = text_value
+    button.custom_minimum_size = Vector2(360, 64)
+    button.add_theme_font_size_override("font_size", 19)
     button.add_theme_color_override("font_color", PAPER)
     button.add_theme_color_override("font_hover_color", Color.WHITE)
     button.add_theme_color_override("font_pressed_color", PAPER)
     button.focus_mode = Control.FOCUS_ALL
     button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 
-    var normal := _button_style(Color("#792b47"), Color("#d8a34c"))
-    var hover := _button_style(Color("#963b58"), Color("#f0c16c"))
-    var pressed := _button_style(Color("#572239"), Color("#b88945"))
+    var normal := _button_style(Color("#792b47") if not fast else Color("#294b59"), Color("#d8a34c"))
+    var hover := _button_style(Color("#963b58") if not fast else Color("#356779"), Color("#f0c16c"))
+    var pressed := _button_style(Color("#572239") if not fast else Color("#1d3944"), Color("#b88945"))
     button.add_theme_stylebox_override("normal", normal)
     button.add_theme_stylebox_override("hover", hover)
     button.add_theme_stylebox_override("pressed", pressed)
     button.add_theme_stylebox_override("focus", _button_style(Color(0, 0, 0, 0), Color("#edc77e")))
-    button.pressed.connect(_start_run)
+    button.pressed.connect(_start_run.bind(scene_path))
     return button
 
 func _button_style(fill: Color, border: Color) -> StyleBoxFlat:
@@ -152,9 +172,10 @@ func _place(control: Control, left: float, top: float, right: float, bottom: flo
     control.offset_right = 0.0
     control.offset_bottom = 0.0
 
-func _start_run() -> void:
+func _start_run(scene_path: String = "res://scenes/run.tscn") -> void:
     if _starting:
         return
     _starting = true
-    _start_button.disabled = true
-    get_tree().change_scene_to_file("res://scenes/run.tscn")
+    for button in _start_buttons:
+        button.disabled = true
+    get_tree().change_scene_to_file(scene_path)

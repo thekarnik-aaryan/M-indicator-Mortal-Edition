@@ -12,7 +12,15 @@ extends Resource
 
 @export_group("Speed")
 @export var base_speed: float = 16.0
-@export var speed_per_segment: float = 1.2
+## Cumulative speed increments (m/s) applied by progression step. The first
+## entry applies on the first running stretch; each following stretch adds the
+## next entry. Values are provisional balance parameters supplied by the owner.
+@export var slow_speed_increments_mps: Array[float] = [
+    1.20, 1.35, 1.50, 1.65, 1.80, 1.95, 2.10, 2.25, 2.40, 2.55, 2.70,
+]
+@export var fast_speed_increments_mps: Array[float] = [
+    1.45, 1.60, 1.75, 1.90, 2.05, 2.20, 2.35, 2.50, 2.65, 2.80, 2.95,
+]
 @export var departure_accel: float = 7.0
 ## Linear braking ticks at the end of the segment (3 s).
 @export var brake_ticks: int = 180

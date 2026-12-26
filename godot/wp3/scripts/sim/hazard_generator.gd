@@ -5,10 +5,13 @@ extends RefCounted
 ## prototype; SolvabilityValidator.repair() then makes the result survivable.
 
 
-static func build(t: Tuning, run_seed: int, seg: int) -> HazardSchedule:
+static func build(
+    t: Tuning, run_seed: int, seg: int, service: int = SimTypes.Service.SLOW_LOCAL
+) -> HazardSchedule:
     var rng := SimRng.new(run_seed, seg)
-    var v := Timeline.segment_speed(t, seg)
-    var d_arr := SolvabilityValidator.arrival_distance(t, v)
+    var v := Timeline.segment_speed(t, seg, service)
+    var stop_at_end := Timeline.segment_stops_at_end(service, seg)
+    var d_arr := SolvabilityValidator.arrival_distance(t, v, stop_at_end)
     var sch := HazardSchedule.new()
     var pos := t.hazard_first_s
     for i in t.gen_max_hazards:
@@ -20,7 +23,7 @@ static func build(t: Tuning, run_seed: int, seg: int) -> HazardSchedule:
         pos += gap
         if pos > d_arr:
             break
-    SolvabilityValidator.repair(t, seg, sch)
+    SolvabilityValidator.repair(t, seg, sch, service)
     return sch
 
 

@@ -7,6 +7,8 @@ var run_seed: int = 0
 var tick: int = 0
 var state: int = SimTypes.State.DWELL
 var result: int = SimTypes.Result.NONE
+## Service selected at the menu. This is simulation-relevant and included in digest().
+var service: int = SimTypes.Service.SLOW_LOCAL
 ## Current segment (0..segment_count-1); equals the station index while dwelling.
 var seg: int = 0
 ## Ticks spent in the current DWELL, DEPARTING or DYING state.
@@ -49,7 +51,7 @@ const FNV_PRIME := 1099511628211
 
 func digest() -> int:
     var ints := PackedInt64Array([
-        run_seed, tick, state, result, seg, state_ticks, run_tick,
+        run_seed, tick, state, result, service, seg, state_ticks, run_tick,
         shoved_count, int(neighbour_present), int(platform_visible), next_hazard_id,
         player.thrust_ticks, player.thrust_budget_ticks, player.cooldown_ticks,
         player.air_tick, player.stumble_ticks,

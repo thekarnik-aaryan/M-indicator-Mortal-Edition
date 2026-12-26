@@ -40,9 +40,10 @@ func _init(p_tuning: Tuning = null) -> void:
     run = RunState.new(tuning)
 
 
-func start_run(run_seed: int) -> void:
+func start_run(run_seed: int, service: int = SimTypes.Service.SLOW_LOCAL) -> void:
     run = RunState.new(tuning)
     run.run_seed = run_seed
+    run.service = service
     events.clear()
 
 
@@ -57,10 +58,11 @@ func step(input: InputFrame) -> Array[Dictionary]:
     if r.state == SimTypes.State.ENDED:
         return events
 
-    var v_seg := Timeline.segment_speed(tuning, r.seg)
+    var v_seg := Timeline.segment_speed(tuning, r.seg, r.service)
+    var stop_at_next_station := Timeline.segment_stops_at_end(r.service, r.seg)
     var frame := input if r.state == SimTypes.State.RUNNING else _idle
 
-    r.speed = _speed_for_tick(v_seg)
+    r.speed = _speed_for_tick(v_seg, stop_at_next_station)
     var dz := r.speed / float(tuning.tick_rate)
 
     _scratch.clear()
@@ -75,7 +77,7 @@ func step(input: InputFrame) -> Array[Dictionary]:
         h.z += dz
     if r.state == SimTypes.State.RUNNING or r.state == SimTypes.State.ARRIVING or r.state == SimTypes.State.DYING:
         r.run_distance += dz
-    _update_platform(dz)
+    _update_platform(dz, v_seg, stop_at_next_station)
     _spawn_scheduled()
 
     if frame.shove_edge:
@@ -88,7 +90,7 @@ func step(input: InputFrame) -> Array[Dictionary]:
 
     r.score += dz * tuning.score_per_metre
     if r.state == state_before:
-        _advance_fsm(v_seg)
+        _advance_fsm(v_seg, stop_at_next_station)
     r.tick += 1
     return events
 
@@ -161,35 +163,48 @@ func _retire_hazards() -> void:
         i -= 1
 
 
-func _speed_for_tick(v_seg: float) -> float:
+func _speed_for_tick(v_seg: float, stop_at_next_station: bool) -> float:
     var r := run
     match r.state:
         SimTypes.State.DWELL:
             return 0.0
         SimTypes.State.DEPARTING:
             return Timeline.departure_speed(tuning, v_seg, r.state_ticks)
-        SimTypes.State.RUNNING, SimTypes.State.ARRIVING:
-            return Timeline.speed_at_run_tick(tuning, v_seg, r.run_tick)
+        SimTypes.State.RUNNING:
+            return Timeline.speed_at_run_tick(tuning, v_seg, r.run_tick, stop_at_next_station)
+        SimTypes.State.ARRIVING:
+            return Timeline.speed_at_run_tick(tuning, v_seg, r.run_tick, true)
         SimTypes.State.DYING:
             return r.speed + (tuning.dying_speed_factor * v_seg - r.speed) * tuning.dying_speed_k
     return 0.0
 
 
-func _update_platform(dz: float) -> void:
+func _update_platform(dz: float, v_seg: float, stop_at_next_station: bool) -> void:
     var r := run
     match r.state:
-        SimTypes.State.DEPARTING, SimTypes.State.RUNNING:
+        SimTypes.State.DEPARTING:
+            if r.platform_visible:
+                r.platform_z += dz
+                if r.platform_z > tuning.platform_hide_z:
+                    r.platform_visible = false
+        SimTypes.State.RUNNING:
+            # Fast Local stations that are passed still scroll by in the view, but
+            # do not trigger ARRIVING, DWELL, doors, or boarding.
+            if not stop_at_next_station and not r.platform_visible:
+                if r.run_tick >= Timeline.pass_platform_appear_tick(tuning, v_seg):
+                    r.platform_visible = true
+                    r.platform_z = -tuning.platform_ahead_m
             if r.platform_visible:
                 r.platform_z += dz
                 if r.platform_z > tuning.platform_hide_z:
                     r.platform_visible = false
         SimTypes.State.ARRIVING:
             # End-of-tick position, from the closed form (no integration drift).
-            var v := Timeline.segment_speed(tuning, r.seg)
+            var v := Timeline.segment_speed(tuning, r.seg, r.service)
             r.platform_z = Timeline.platform_z_arriving(tuning, v, r.run_tick + 1)
 
 
-func _advance_fsm(v_seg: float) -> void:
+func _advance_fsm(v_seg: float, stop_at_next_station: bool) -> void:
     var r := run
     match r.state:
         SimTypes.State.DWELL:
@@ -206,8 +221,11 @@ func _advance_fsm(v_seg: float) -> void:
                 _transition(SimTypes.State.RUNNING)
         SimTypes.State.RUNNING:
             r.run_tick += 1
-            if r.run_tick >= Timeline.arrival_tick(tuning, v_seg):
-                _transition(SimTypes.State.ARRIVING)
+            if stop_at_next_station:
+                if r.run_tick >= Timeline.arrival_tick(tuning, v_seg):
+                    _transition(SimTypes.State.ARRIVING)
+            elif r.run_tick >= tuning.segment_ticks:
+                _pass_station()
         SimTypes.State.ARRIVING:
             r.run_tick += 1
             if r.run_tick >= tuning.segment_ticks:
@@ -228,27 +246,47 @@ func _transition(to: int) -> void:
         SimTypes.State.RUNNING:
             r.run_tick = 0
             r.run_distance = 0.0
-            r.sched_next = 0
-            if tuning.generate_hazards:
-                var sch := HazardGenerator.build(tuning, r.run_seed, r.seg)
-                r.sched_kinds = sch.kinds
-                r.sched_s = sch.s
-                r.sched_tiers = sch.tiers
-            else:
-                r.sched_kinds = PackedInt64Array()
-                r.sched_s = PackedFloat64Array()
-                r.sched_tiers = PackedInt64Array()
+            _build_segment_schedule()
         SimTypes.State.ARRIVING:
-            var v := Timeline.segment_speed(tuning, r.seg)
+            var v := Timeline.segment_speed(tuning, r.seg, r.service)
             r.platform_visible = true
             r.platform_z = Timeline.platform_z_arriving(tuning, v, r.run_tick)
             _emit(SimTypes.EventType.PLATFORM_APPEARED)
     _emit(SimTypes.EventType.STATE_CHANGED, {"from": from, "to": to})
 
 
+func _build_segment_schedule() -> void:
+    var r := run
+    r.sched_next = 0
+    if tuning.generate_hazards:
+        var sch := HazardGenerator.build(tuning, r.run_seed, r.seg, r.service)
+        r.sched_kinds = sch.kinds
+        r.sched_s = sch.s
+        r.sched_tiers = sch.tiers
+    else:
+        r.sched_kinds = PackedInt64Array()
+        r.sched_s = PackedFloat64Array()
+        r.sched_tiers = PackedInt64Array()
+
+
+## A non-stop Fast Local passes the station at full speed. It awards the same
+## per-segment arrival score as Slow Local, but does not enter ARRIVING/DWELL,
+## stop the train, close doors, or restore the neighbour.
+func _pass_station() -> void:
+    var r := run
+    var passed_station := r.seg + 1
+    _emit(SimTypes.EventType.ARRIVED, {"seg": r.seg, "station_index": passed_station, "stopped": false})
+    r.score += tuning.arrival_score
+    r.seg += 1
+    r.run_tick = 0
+    r.run_distance = 0.0
+    if r.seg < tuning.segment_count:
+        _build_segment_schedule()
+
+
 func _arrive() -> void:
     var r := run
-    _emit(SimTypes.EventType.ARRIVED, {"seg": r.seg})
+    _emit(SimTypes.EventType.ARRIVED, {"seg": r.seg, "station_index": r.seg + 1, "stopped": true})
     r.score += tuning.arrival_score
     r.seg += 1
     r.run_tick = 0

@@ -10,8 +10,42 @@ extends RefCounted
 ## integrated simulation and these closed forms agree to float precision.
 
 
-static func segment_speed(t: Tuning, seg: int) -> float:
-    return t.base_speed + t.speed_per_segment * float(seg)
+const FAST_LOCAL_STOP_STATIONS := [0, 4, 8] # Churchgate, Mumbai Central, Dadar
+
+
+static func segment_speed(t: Tuning, seg: int, service: int = SimTypes.Service.SLOW_LOCAL) -> float:
+    # `seg` is the current progression step (0-based). The table values are
+    # per-step speed increments in m/s, accumulated on the existing base speed.
+    # Fast Local still gains a step when it passes a station without stopping.
+    var increments: Array[float] = t.fast_speed_increments_mps if service == SimTypes.Service.FAST_LOCAL else t.slow_speed_increments_mps
+    var speed := t.base_speed
+    var steps := clampi(seg + 1, 0, increments.size())
+    for i in range(steps):
+        speed += increments[i]
+    return speed
+
+
+## Station index 0 is the origin. Fast Local only stops at 0, 4 and 8 on this route.
+static func station_is_stop(service: int, station_index: int) -> bool:
+    if service == SimTypes.Service.FAST_LOCAL:
+        return station_index in FAST_LOCAL_STOP_STATIONS
+    return true
+
+
+## Segment `seg` runs from station seg to station seg + 1.
+static func segment_stops_at_end(service: int, seg: int) -> bool:
+    return station_is_stop(service, seg + 1)
+
+
+## Full distance covered during a 30-second segment when the train does not brake.
+static func segment_distance(t: Tuning, v: float) -> float:
+    return v * float(t.segment_ticks) / float(t.tick_rate)
+
+
+## Begin showing the platform this many metres before a non-stop station.
+static func pass_platform_appear_tick(t: Tuning, v: float) -> int:
+    var ticks_ahead := ceili(t.platform_ahead_m * float(t.tick_rate) / maxf(v, 0.001))
+    return maxi(0, t.segment_ticks - ticks_ahead)
 
 
 static func brake_start_tick(t: Tuning) -> int:
@@ -43,7 +77,9 @@ static func arrival_tick(t: Tuning, v: float) -> int:
     return floori(float(brake_start_tick(t)) - steady_m * float(t.tick_rate) / v)
 
 
-static func speed_at_run_tick(t: Tuning, v: float, run_tick: int) -> float:
+static func speed_at_run_tick(t: Tuning, v: float, run_tick: int, stop_at_end: bool = true) -> float:
+    if not stop_at_end:
+        return v
     if run_tick < brake_start_tick(t):
         return v
     if run_tick >= t.segment_ticks:

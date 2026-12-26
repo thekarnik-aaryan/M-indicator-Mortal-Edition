@@ -5,7 +5,7 @@ func test_default_resource_matches_script_defaults() -> void:
     var res: Tuning = load("res://data/tuning.tres")
     var d := Tuning.new()
     check(res != null, "tuning.tres loads")
-    for prop in ["tick_rate", "segment_count", "segment_ticks", "base_speed", "speed_per_segment",
+    for prop in ["tick_rate", "segment_count", "segment_ticks", "base_speed", "slow_speed_increments_mps", "fast_speed_increments_mps",
             "departure_accel", "brake_ticks", "dwell_depart_ticks", "neighbour_board_tick",
             "platform_ahead_m", "lateral_k", "thrust_budget_margin", "jump_air_ticks",
             "catch_min_tick", "stumble_ticks", "dying_ticks"]:

@@ -195,3 +195,24 @@ func test_sim_runner_steps_one_tick_per_physics_tick_and_consumes_input() -> voi
     runner._physics_process(dt)
     check_eq(runner.get_run_state().tick, ended_at, "no ticks after ENDED")
     _free(run)
+
+
+func test_fast_local_scene_selects_fast_service() -> void:
+    var packed := load("res://scenes/run_fast.tscn") as PackedScene
+    check(packed != null, "run_fast.tscn loads")
+    if packed == null:
+        return
+    var run := packed.instantiate() as RunController
+    check(run != null, "Fast Local scene inherits the RunController")
+    if run == null:
+        return
+    _tree().root.add_child(run)
+    var runner := run.get_node("SimRunner") as SimRunner
+    check_eq(runner.get_run_state().service, SimTypes.Service.FAST_LOCAL, "scene selects Fast Local")
+    var guard := 0
+    while runner.get_run_state().state != SimTypes.State.RUNNING and guard < 500:
+        runner.advance(InputFrame.new())
+        guard += 1
+    check(guard < 500, "Fast Local departs")
+    check_near(runner.get_run_state().speed, 17.45, 1e-9, "first Fast Local segment starts at 17.45 m/s")
+    _free(run)

@@ -3,8 +3,9 @@ extends BaseTest
 
 func test_segment_speeds() -> void:
     var t := Tuning.new()
-    check_near(Timeline.segment_speed(t, 0), 16.0, 1e-12, "segment 0 speed")
-    check_near(Timeline.segment_speed(t, 7), 24.4, 1e-9, "segment 7 speed")
+    var expected := [17.20, 18.55, 20.05, 21.70, 23.50, 25.45, 27.55, 29.80]
+    for seg in expected.size():
+        check_near(Timeline.segment_speed(t, seg), expected[seg], 1e-9, "slow segment %d speed" % seg)
 
 
 func test_brake_distance_equals_summed_ticks() -> void:
